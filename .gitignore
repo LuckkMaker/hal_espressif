@@ -1,0 +1,6 @@
+*.o
+*.a
+*.bin
+__pycache__/
+build/
+.DS_Store
