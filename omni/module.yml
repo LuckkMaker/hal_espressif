@@ -1,0 +1,8 @@
+# omni module manifest for the ESP-IDF HAL subset.
+# Framework-side omni/modules/hal_espressif/ (M23-1) overrides this entry with
+# hal_espressif_runtime once the ESP32-S3 source list exists in
+# omni/soc/espressif/esp32s3/files.cmake.
+name: hal_espressif
+build:
+  cmake: .
+enable: SOC_FAMILY_ESPRESSIF_ESP32

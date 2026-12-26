@@ -23,9 +23,18 @@ ESP-IDF 硬件抽象层（HAL）的精选只读子集，供 **omni-embedded M23*
   包括 soc/hal/esp_rom/esp_common/esp_hw_support/esp_system/xtensa/esp_libc/heap/log/
   spi_flash/efuse/esp_timer/esp_mm/esp_psram/esp_lcd/sdmmc 及全部 `esp_hal_*`、`esp_driver_*` 等。
 
-> 注意：本仓库**还没有** omni 的 CMake/Kconfig `sdkconfig.h` 适配层；按 D10/D11，omni 只在
-> M23-1 编译闸门中取所需源文件，glue/port 放在 omni 仓的 `omni/soc/espressif/...` 等位置，
-> 不改写本仓库的上游文件（若必须补丁，应记录在 omni 的 plan/records 中并说明）。
+## omni 接入（`omni/`）
+
+- `omni/module.yml`：子模块自带的模块入口（`name: hal_espressif`，`enable:
+  SOC_FAMILY_ESPRESSIF_ESP32`；该 Kconfig 符号由框架 M23-1 的 `omni/soc/espressif/Kconfig`
+  定义，当前尚未定义，因此现有 ARM 构建不会启用本模块）。
+- `omni/CMakeLists.txt`：当前是**受保护的空壳**（一旦启用该 family 会 `FATAL_ERROR`）。
+  真正的源文件清单、include 与宏将由框架侧 `omni/modules/hal_espressif/`
+  （`hal_espressif_runtime`，按 `_runtime` 覆盖约定）基于
+  `omni/soc/espressif/esp32s3/files.cmake` 提供，按 M23-1 编译闸门再落地。
+  `sdkconfig.h` 的宏映射同样在 M23-1/2 的框架侧生成，不写在本仓库。
+- 本仓库仍保持只读子模块：上游 `components/` 文件不因 omni glue 而修改；glue 只增量放在
+  `omni/`（与 `lvgl`、`hal_stm32` 等子模块的布局一致）。
 
 ## 同步约定
 
@@ -33,9 +42,9 @@ ESP-IDF 硬件抽象层（HAL）的精选只读子集，供 **omni-embedded M23*
   明上游 tag/commit 与差异；不要在本仓库混入多个 IDF 版本的组件。
 - 本仓库不使用的组件不要提前复制；需要时按 omni 的 step/编译闸门结果添加。
 
-## 本地 git 状态
+## git 状态
 
-- 分支：`main`；初版提交：`Import ESP-IDF v6.1.1 HAL subset for ESP32-S3 bring-up`
-- **Remote: 尚未配置**。用户推送后可执行：
-  `git remote add origin <github-url> && git push -u origin main`。
-- 推送后由 omni-embedded 仓把本目录注册为子模块并锁到对应 commit。
+- 分支：`main`；初始导入提交 `eee7e80600f8d98baa436e994b6f0eb031e06839`
+  （`Import ESP-IDF v6.1.1 HAL subset for ESP32-S3 bring-up`）。
+- Remote：`origin` = <https://github.com/LuckkMaker/hal_espressif>（用户已创建并推送；本地跟踪
+  `origin/main`）。`omni/` glue 以追加提交保存；向 GitHub 推送由维护者执行。
